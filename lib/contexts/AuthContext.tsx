@@ -33,8 +33,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const result = await whoami();
       setUser(result.data);
+      Cookies.set("role", result.data.role, { expires: 7 });
     } catch {
       Cookies.remove("token");
+      Cookies.remove("role");
       setUser(null);
     } finally {
       setLoading(false);
@@ -48,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     Cookies.remove("token");
+    Cookies.remove("role");
     setUser(null);
     router.push("/login");
   };

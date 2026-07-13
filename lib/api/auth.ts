@@ -6,6 +6,18 @@ export interface RegisterPayload {
   fullName: string;
   email: string;
   password: string;
+  phoneNumber?: string;
+}
+
+export interface RegisterRestaurantPayload {
+  fullName: string;
+  email: string;
+  password: string;
+  phoneNumber?: string;
+  restaurantName: string;
+  address?: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface LoginPayload {
@@ -13,12 +25,15 @@ export interface LoginPayload {
   password: string;
 }
 
+export type UserRole = "user" | "restaurant" | "admin";
+
 export interface UserProfile {
   id: string;
   fullName: string;
   email: string;
   phoneNumber: string | null;
   profilePicture: string | null;
+  role: UserRole;
 }
 
 export const registerUser = async (payload: RegisterPayload) => {
@@ -29,6 +44,17 @@ export const registerUser = async (payload: RegisterPayload) => {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Registration failed");
+  return data;
+};
+
+export const registerRestaurant = async (payload: RegisterRestaurantPayload) => {
+  const res = await fetch(`${BASE_URL}/restaurants/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Restaurant registration failed");
   return data;
 };
 
