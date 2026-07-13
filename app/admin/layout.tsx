@@ -1,11 +1,40 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { BookOpen, LayoutDashboard } from "lucide-react";
+import { useAuth } from "@/lib/contexts/AuthContext";
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading, logout } = useAuth();
+  const isLoginRoute = pathname === "/admin/login";
+
+  useEffect(() => {
+    if (isLoginRoute || loading) return;
+    if (!user || user.role !== "admin") {
+      router.replace("/");
+    }
+  }, [isLoginRoute, loading, user, router]);
+
+  if (isLoginRoute) {
+    return <>{children}</>;
+  }
+
+  if (loading || !user || user.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p className="text-gray-500 text-sm">Checking access…</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b">
@@ -13,12 +42,12 @@ export default function AdminLayout({
           <Link href="/admin" className="text-xl font-bold tracking-tight">
             Admin Panel
           </Link>
-          <Link
-            href="/dashboard"
+          <button
+            onClick={logout}
             className="text-sm text-gray-500 hover:text-black transition"
           >
-            ← Back to Dashboard
-          </Link>
+            Logout
+          </button>
         </div>
       </header>
 
