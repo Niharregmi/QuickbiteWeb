@@ -29,9 +29,15 @@ export default function LoginForm() {
     setServerError("");
     try {
       const response = await loginUser({ email: data.email, password: data.password });
+
+      if (response.user.role === "admin") {
+        setServerError("Admin accounts must sign in from the admin sign-in page.");
+        return;
+      }
+
       Cookies.set("token", response.token, { expires: 7 });
       await checkAuth();
-      router.push("/dashboard");
+      router.push(response.user.role === "restaurant" ? "/restaurant" : "/dashboard");
     } catch (error: unknown) {
       setServerError(error instanceof Error ? error.message : "Login failed");
     } finally {
