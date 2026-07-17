@@ -1,9 +1,10 @@
 import LoginForm from "../(auth)/components/LoginForm";
+import AuthShell from "@/app/components/auth/AuthShell";
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center p-6">
+    <AuthShell tagline="Welcome back. Your next meal is a few taps away.">
       <LoginForm />
-    </main>
+    </AuthShell>
   );
 }
