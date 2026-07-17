@@ -1,53 +1,86 @@
 import Link from "next/link";
-import { Logo } from "@/app/components/ui/logo";
-import { UtensilsCrossed, Store } from "lucide-react";
+import { User, UtensilsCrossed, ArrowRight } from "lucide-react";
+import PageTransition from "@/app/components/motion/PageTransition";
+import { StaggerGrid, StaggerItem } from "@/app/components/motion/StaggerGrid";
 
-export default function SignupPage() {
+const ROLES = [
+  {
+    href: "/signup/customer",
+    icon: User,
+    title: "Continue as Customer",
+    description:
+      "Browse campus menus, place quick pre-orders, skip the kitchen queues, and track your meal in real-time.",
+    cta: "Start Ordering",
+  },
+  {
+    href: "/signup/restaurant",
+    icon: UtensilsCrossed,
+    title: "Continue as Restaurant",
+    description:
+      "Manage your kitchen incoming queue, customize menu item availabilities, and optimize your delivery flow.",
+    cta: "Restaurant Portal",
+  },
+];
+
+export default function RolePage() {
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-3xl bg-card p-8 shadow-[0_8px_30px_rgba(33,26,20,0.08)] text-center">
-        <div className="flex justify-center mb-6">
-          <Logo size="sm" />
+    <main className="min-h-screen px-6 py-16" style={{ background: "#F7F1E8" }}>
+      <PageTransition>
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-4xl font-extrabold tracking-tight" style={{ color: "#2B2118" }}>
+            Welcome to QuickDine
+          </h1>
+          <p className="mt-3 text-lg" style={{ color: "#5B5147" }}>
+            Please select your dining role to continue
+          </p>
+
+          <StaggerGrid className="mt-14 grid gap-6 sm:grid-cols-2 text-left">
+            {ROLES.map((role) => {
+              const Icon = role.icon;
+              return (
+                <StaggerItem key={role.href}>
+                  <Link
+                    href={role.href}
+                    className="group block h-full bg-white rounded-3xl p-8 border transition-all hover:-translate-y-1 hover:shadow-lg"
+                    style={{ borderColor: "#E7DCCB", boxShadow: "0 8px 16px rgba(0,0,0,0.04)" }}
+                  >
+                    <div
+                      className="h-14 w-14 rounded-full flex items-center justify-center"
+                      style={{ backgroundColor: "#F8EDC9" }}
+                    >
+                      <Icon size={30} style={{ color: "#9C6B00" }} />
+                    </div>
+                    <h2 className="mt-5 text-xl font-bold" style={{ color: "#3D3126" }}>
+                      {role.title}
+                    </h2>
+                    <p className="mt-2.5 text-sm leading-relaxed" style={{ color: "#5B5147" }}>
+                      {role.description}
+                    </p>
+                    <span
+                      className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold transition-transform group-hover:translate-x-1"
+                      style={{ color: "#9C6B00" }}
+                    >
+                      {role.cta}
+                      <ArrowRight size={16} />
+                    </span>
+                  </Link>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
+
+          <p className="mt-10 text-sm" style={{ color: "#5B5147" }}>
+            Are you an admin?{" "}
+            <Link href="/admin/login" className="font-bold hover:underline" style={{ color: "#9B7300" }}>
+              Log in
+            </Link>{" "}
+            ·{" "}
+            <Link href="/signup/admin" className="font-bold hover:underline" style={{ color: "#9B7300" }}>
+              Register
+            </Link>
+          </p>
         </div>
-
-        <h1 className="text-2xl font-bold text-foreground">Create your account</h1>
-        <p className="text-sm text-muted-foreground mt-1 mb-8">How do you want to use QuickBite?</p>
-
-        <div className="flex flex-col gap-3">
-          <Link
-            href="/signup/customer"
-            className="flex items-center gap-4 rounded-2xl border border-border bg-card px-5 py-4 text-left hover:border-primary hover:shadow-sm transition"
-          >
-            <div className="h-11 w-11 shrink-0 rounded-xl bg-muted flex items-center justify-center">
-              <UtensilsCrossed size={20} className="text-primary-dark" />
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">Continue as Customer</p>
-              <p className="text-xs text-muted-foreground">Order food from restaurants near you</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/signup/restaurant"
-            className="flex items-center gap-4 rounded-2xl border border-border bg-card px-5 py-4 text-left hover:border-primary hover:shadow-sm transition"
-          >
-            <div className="h-11 w-11 shrink-0 rounded-xl bg-muted flex items-center justify-center">
-              <Store size={20} className="text-primary-dark" />
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">Continue as Restaurant</p>
-              <p className="text-xs text-muted-foreground">List your restaurant and manage orders</p>
-            </div>
-          </Link>
-        </div>
-
-        <p className="text-sm text-center mt-8 text-muted-foreground">
-          Already have an account?{" "}
-          <Link className="font-semibold text-primary-dark hover:underline" href="/login">
-            Sign In
-          </Link>
-        </p>
-      </div>
+      </PageTransition>
     </main>
   );
 }
