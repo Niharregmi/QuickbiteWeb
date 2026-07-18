@@ -1,9 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5000/api/v1";
+import { API_BASE_URL as BASE_URL } from "../config";
 
 export interface User {
   _id: string;
@@ -12,6 +10,7 @@ export interface User {
   phoneNumber?: string;
   profilePicture?: string;
   role: string;
+  adminRequestStatus?: "none" | "pending" | "approved" | "rejected";
   createdAt: string;
 }
 
@@ -33,6 +32,27 @@ export interface UserResponse {
   success: boolean;
   message?: string;
   data?: User;
+}
+
+export interface CreateUserPayload {
+  fullName: string;
+  email: string;
+  password: string;
+  phoneNumber?: string;
+  role?: string;
+}
+
+export interface UpdateUserPayload {
+  fullName?: string;
+  email?: string;
+  phoneNumber?: string;
+  role?: string;
+  password?: string;
+  adminRequestStatus?: "none" | "pending" | "approved" | "rejected";
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
 
 async function getAuthToken(): Promise<string | undefined> {
@@ -62,9 +82,9 @@ export async function fetchUsersAction(params: {
     const data = await res.json();
     if (!res.ok) return { success: false, message: data.message };
     return { success: true, ...data };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchUsersAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
@@ -81,13 +101,13 @@ export async function fetchUserByIdAction(id: string): Promise<UserResponse> {
     const data = await res.json();
     if (!res.ok) return { success: false, message: data.message };
     return { success: true, ...data };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchUsersAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
-export async function createUserAction(payload: any): Promise<UserResponse> {
+export async function createUserAction(payload: CreateUserPayload): Promise<UserResponse> {
   try {
     const token = await getAuthToken();
     const headers: Record<string, string> = {
@@ -103,15 +123,15 @@ export async function createUserAction(payload: any): Promise<UserResponse> {
     const data = await res.json();
     if (!res.ok) return { success: false, message: data.message };
     return { success: true, ...data };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchUsersAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
 export async function updateUserAction(
   id: string,
-  payload: any
+  payload: UpdateUserPayload
 ): Promise<UserResponse> {
   try {
     const token = await getAuthToken();
@@ -128,9 +148,9 @@ export async function updateUserAction(
     const data = await res.json();
     if (!res.ok) return { success: false, message: data.message };
     return { success: true, ...data };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchUsersAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
@@ -149,8 +169,8 @@ export async function deleteUserAction(
     const data = await res.json();
     if (!res.ok) return { success: false, message: data.message };
     return { success: true, ...data };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchUsersAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
