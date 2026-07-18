@@ -18,7 +18,7 @@ export default async function Page({
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">Edit Blog</h1>
+      <h1 className="text-2xl font-semibold mb-6 text-foreground">Edit Blog</h1>
       <EditBlogForm blog={blogResponse.data} />
     </div>
   );
