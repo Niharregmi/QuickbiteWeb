@@ -3,8 +3,10 @@ import { NextResponse, NextRequest } from "next/server";
 // Routes that should NOT be accessible once the user is logged in
 const publicOnlyRoutes = ["/login", "/signup"];
 
-// Routes any authenticated role may access
-const authRoutes = ["/dashboard", "/settings", "/my-orders", "/checkout"];
+// Routes any authenticated role may access. Note: /dashboard is deliberately
+// NOT here -- like /restaurants, it's guest-browsable (matches quickdine's
+// "Continue as Guest" flow landing on the Home dashboard with no account).
+const authRoutes = ["/settings", "/my-orders", "/checkout"];
 
 // Routes restricted to a single role
 const restaurantRoutes = ["/restaurant"];
@@ -50,7 +52,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/login",
+    "/login/:path*",
     "/signup",
+    "/signup/:path*",
     "/dashboard/:path*",
     "/settings/:path*",
     "/my-orders/:path*",
