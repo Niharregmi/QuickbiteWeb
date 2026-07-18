@@ -1,6 +1,5 @@
 import Cookies from "js-cookie";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5000/api/v1";
+import { API_BASE_URL as BASE_URL } from "../config";
 
 export interface RegisterPayload {
   fullName: string;
@@ -58,6 +57,19 @@ export const registerRestaurant = async (payload: RegisterRestaurantPayload) => 
   return data;
 };
 
+// POST /api/v1/auth/register-admin -> creates the account immediately and
+// submits a pending admin access request that must be approved by an existing admin.
+export const registerAdminRequest = async (payload: RegisterPayload) => {
+  const res = await fetch(`${BASE_URL}/auth/register-admin`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Admin request failed");
+  return data;
+};
+
 export const loginUser = async (payload: LoginPayload) => {
   const res = await fetch(`${BASE_URL}/auth/login`, {
     method: "POST",
@@ -94,4 +106,21 @@ export const updateProfile = async (formData: FormData) => {
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Failed to update profile");
   return data;
+};
+
+// DELETE /api/v1/auth/me -> permanently deletes the current account. Requires
+// the account's password as confirmation since this is irreversible.
+export const deleteAccount = async (password: string) => {
+  const token = Cookies.get("token");
+  const res = await fetch(`${BASE_URL}/auth/me`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to delete account");
+  return data as { success: boolean; message: string };
 };
