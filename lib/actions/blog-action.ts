@@ -1,9 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5000/api/v1";
+import { API_BASE_URL as BASE_URL } from "../config";
 
 export interface Blog {
   _id: string;
@@ -33,6 +31,10 @@ export interface BlogResponse {
   data?: Blog;
 }
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 async function getAuthToken(): Promise<string | undefined> {
   const cookieStore = await cookies();
   return cookieStore.get("token")?.value;
@@ -57,9 +59,9 @@ export async function fetchBlogsAction(params: {
     });
     const data = await res.json();
     return data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchBlogsAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
@@ -73,9 +75,9 @@ export async function fetchBlogByIdAction(id: string): Promise<BlogResponse> {
     });
     const data = await res.json();
     return data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchBlogsAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
@@ -96,9 +98,9 @@ export async function createBlogAction(payload: {
     });
     const data = await res.json();
     return data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchBlogsAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
@@ -119,9 +121,9 @@ export async function updateBlogAction(
     });
     const data = await res.json();
     return data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchBlogsAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }
 
@@ -137,8 +139,8 @@ export async function deleteBlogAction(
     });
     const data = await res.json();
     return data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("fetchBlogsAction error:", error);
-    return { success: false, message: "Failed to connect to server: " + error.message };
+    return { success: false, message: "Failed to connect to server: " + getErrorMessage(error) };
   }
 }

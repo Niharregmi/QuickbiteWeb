@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { fetchBlogsAction } from "@/lib/actions/blog-action";
 import BlogTable from "./_components/BlogTable";
 
@@ -24,13 +25,13 @@ export default async function Page({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">All Blogs</h1>
-        <a
+        <h1 className="text-2xl font-semibold text-foreground">All Blogs</h1>
+        <Link
           href="/admin/blogs/create"
-          className="bg-black text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition"
+          className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:brightness-105 transition"
         >
           + New Blog
-        </a>
+        </Link>
       </div>
       <BlogTable
         blogs={blogsResponse.data}
