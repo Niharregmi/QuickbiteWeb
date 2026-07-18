@@ -1,8 +1,8 @@
 import Cookies from "js-cookie";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5000/api/v1";
+import { API_BASE_URL as BASE_URL } from "../config";
 
 export const ORDER_STATUSES = [
+  "pending",
   "placed",
   "prep",
   "cooking",
@@ -31,12 +31,19 @@ export interface Order {
   serviceFee: number;
   status: OrderStatus;
   statusLabel: string;
+  cancellationFee: number | null;
+  cancelledBy: "customer" | "restaurant" | null;
   restaurantLocation: { latitude: number; longitude: number };
   distanceMeters: number | null;
   lastLocationUpdate: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+// Mirrors CANCELLATION_FEE_RATE / CUSTOMER_CANCELLABLE_STATUSES in the backend's order.dto.ts.
+export const CANCELLATION_FEE_RATE = 0.15;
+export const CUSTOMER_CANCELLABLE_STATUSES: OrderStatus[] = ["pending", "placed", "prep"];
+export const isDeliveredStatus = (status: OrderStatus) => status === "completed";
 
 function authHeaders(): Record<string, string> {
   const token = Cookies.get("token");
@@ -103,7 +110,20 @@ export const updateOrderLocation = async (id: string, latitude: number, longitud
   return data as { success: boolean; data: { distanceMeters: number; status: OrderStatus } };
 };
 
+export const cancelOrder = async (id: string) => {
+  const res = await fetch(`${BASE_URL}/orders/${id}/cancel`, {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to cancel order");
+  return data as { success: boolean; data: Order };
+};
+
+// Restaurant-facing transitions: pending is resolved via Accept (-> placed) / Reject (-> cancelled),
+// everything after that advances one step at a time. Mirrors the backend's ORDER_STATUS_TRANSITIONS.
 export const ORDER_STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  pending: ["placed", "cancelled"],
   placed: ["prep", "cancelled"],
   prep: ["cooking", "cancelled"],
   cooking: ["ready", "cancelled"],
