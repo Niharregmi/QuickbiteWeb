@@ -66,11 +66,11 @@ export default function BlogTable({
           value={searchTerm}
           onChange={handleSearchChange}
           placeholder="Search blogs..."
-          className="border border-gray-300 rounded px-3 py-2 w-full"
+          className="border border-input rounded px-3 py-2 w-full bg-card text-foreground"
         />
         <button
           type="submit"
-          className="bg-black text-white px-4 py-2 rounded hover:bg-gray-800 transition"
+          className="bg-primary text-primary-foreground px-4 py-2 rounded hover:brightness-105 transition"
         >
           Search
         </button>
@@ -78,22 +78,22 @@ export default function BlogTable({
 
       {/* Blog Table */}
       <div className="overflow-x-auto">
-        <table className="min-w-full table-auto border-collapse border border-gray-200">
+        <table className="min-w-full table-auto border-collapse border border-border">
           <thead>
-            <tr className="bg-gray-50">
-              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">
+            <tr className="bg-muted">
+              <th className="hidden md:table-cell border border-border px-4 py-2 text-left text-sm font-semibold text-foreground">
                 ID
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">
+              <th className="border border-border px-4 py-2 text-left text-sm font-semibold text-foreground">
                 Title
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">
+              <th className="border border-border px-4 py-2 text-left text-sm font-semibold text-foreground">
                 Author
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">
+              <th className="hidden md:table-cell border border-border px-4 py-2 text-left text-sm font-semibold text-foreground">
                 Published Date
               </th>
-              <th className="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">
+              <th className="border border-border px-4 py-2 text-left text-sm font-semibold text-foreground">
                 Actions
               </th>
             </tr>
@@ -103,27 +103,27 @@ export default function BlogTable({
               <tr>
                 <td
                   colSpan={5}
-                  className="border border-gray-300 px-4 py-8 text-center text-gray-500"
+                  className="border border-border px-4 py-8 text-center text-muted-foreground"
                 >
                   No blogs found.
                 </td>
               </tr>
             ) : (
               blogs.map((blog) => (
-                <tr key={blog._id} className="hover:bg-gray-50">
-                  <td className="border border-gray-300 px-4 py-2 text-xs text-gray-500 max-w-[100px] truncate">
+                <tr key={blog._id} className="hover:bg-muted/60">
+                  <td className="hidden md:table-cell border border-border px-4 py-2 text-xs text-muted-foreground max-w-[100px] truncate">
                     {blog._id}
                   </td>
-                  <td className="border border-gray-300 px-4 py-2 font-medium">
+                  <td className="border border-border px-4 py-2 font-medium text-foreground">
                     {blog.title}
                   </td>
-                  <td className="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                  <td className="border border-border px-4 py-2 text-sm text-muted-foreground">
                     {blog.authorId?.email}
                   </td>
-                  <td className="border border-gray-300 px-4 py-2 text-sm text-gray-600">
+                  <td className="hidden md:table-cell border border-border px-4 py-2 text-sm text-muted-foreground">
                     {new Date(blog.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="border border-gray-300 px-4 py-2">
+                  <td className="border border-border px-4 py-2">
                     <div className="flex gap-2 flex-wrap">
                       <Link href={`/admin/blogs/${blog._id}`}>
                         <button className="bg-blue-500 text-white px-2 py-1 rounded mr-2 text-sm hover:bg-blue-600 transition">
@@ -157,21 +157,21 @@ export default function BlogTable({
           href={makePaginationLink((pagination?.page || 1) - 1)}
           className={
             (pagination?.page || 1) > 1
-              ? ""
-              : "pointer-events-none text-gray-400"
+              ? "text-primary-dark hover:underline"
+              : "pointer-events-none text-muted-foreground"
           }
         >
           Previous
         </Link>
-        <span className="mx-2 text-sm">
+        <span className="mx-2 text-sm text-muted-foreground">
           Page {pagination?.page || 1} of {pagination?.totalPages || 1}
         </span>
         <Link
           href={makePaginationLink((pagination?.page || 1) + 1)}
           className={
             (pagination?.page || 1) < (pagination?.totalPages || 1)
-              ? ""
-              : "pointer-events-none text-gray-400"
+              ? "text-primary-dark hover:underline"
+              : "pointer-events-none text-muted-foreground"
           }
         >
           Next
