@@ -45,7 +45,7 @@ export default function EditBlogForm({ blog }: EditBlogFormProps) {
       <div>
         <label
           htmlFor="title"
-          className="block text-sm font-medium text-gray-700 mb-1"
+          className="block text-sm font-medium text-foreground mb-1"
         >
           Title
         </label>
@@ -55,7 +55,7 @@ export default function EditBlogForm({ blog }: EditBlogFormProps) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
-          className="border border-gray-300 rounded px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+          className="border border-input rounded px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder="Blog title"
         />
       </div>
@@ -63,7 +63,7 @@ export default function EditBlogForm({ blog }: EditBlogFormProps) {
       <div>
         <label
           htmlFor="content"
-          className="block text-sm font-medium text-gray-700 mb-1"
+          className="block text-sm font-medium text-foreground mb-1"
         >
           Content
         </label>
@@ -73,13 +73,13 @@ export default function EditBlogForm({ blog }: EditBlogFormProps) {
           onChange={(e) => setContent(e.target.value)}
           required
           rows={12}
-          className="border border-gray-300 rounded px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black resize-y"
+          className="border border-input rounded px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-y"
           placeholder="Blog content"
         />
       </div>
 
       {error && (
-        <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded p-3">
+        <div className="text-destructive text-sm bg-destructive/10 border border-destructive/30 rounded p-3">
           {error}
         </div>
       )}
@@ -94,14 +94,14 @@ export default function EditBlogForm({ blog }: EditBlogFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="bg-black text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-800 transition disabled:opacity-50"
+          className="bg-primary text-primary-foreground px-6 py-2 rounded-lg font-medium hover:brightness-105 transition disabled:opacity-50"
         >
           {loading ? "Saving…" : "Save Changes"}
         </button>
         <button
           type="button"
           onClick={() => router.back()}
-          className="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-300 transition"
+          className="bg-muted text-foreground px-6 py-2 rounded-lg font-medium hover:bg-muted/70 transition"
         >
           Cancel
         </button>

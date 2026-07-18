@@ -21,10 +21,10 @@ export default async function EditUserPage({
   return (
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900">Edit User</h1>
+        <h1 className="text-2xl font-semibold text-foreground">Edit User</h1>
         <Link
           href={`/admin/users/${id}`}
-          className="text-gray-600 hover:text-gray-900 transition"
+          className="text-muted-foreground hover:text-foreground transition"
         >
           Cancel
         </Link>

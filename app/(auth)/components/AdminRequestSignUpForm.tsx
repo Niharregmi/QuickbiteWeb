@@ -8,15 +8,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, type SignUpFormData } from "./schema";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { registerUser } from "@/lib/api/auth";
-import { Eye, EyeOff } from "lucide-react";
+import { registerAdminRequest } from "@/lib/api/auth";
+import { Eye, EyeOff, ArrowLeft, ShieldCheck } from "lucide-react";
 
-export default function SignUpForm() {
+export default function AdminRequestSignUpForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const router = useRouter();
   const { register, handleSubmit, formState: { errors } } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
   });
@@ -25,23 +24,61 @@ export default function SignUpForm() {
     setIsLoading(true);
     setServerError("");
     try {
-      await registerUser({ fullName: data.fullName, email: data.email, password: data.password });
-      router.push("/login");
+      await registerAdminRequest({
+        fullName: data.fullName,
+        email: data.email,
+        password: data.password,
+        phoneNumber: data.phoneNumber,
+      });
+      setSubmitted(true);
     } catch (error: unknown) {
-      setServerError(error instanceof Error ? error.message : "Registration failed");
+      setServerError(error instanceof Error ? error.message : "Request failed");
     } finally {
       setIsLoading(false);
     }
   };
 
+  if (submitted) {
+    return (
+      <div className="w-full max-w-sm rounded-3xl bg-card p-8 shadow-[0_8px_30px_rgba(33,26,20,0.08)] text-center">
+        <div className="flex justify-center mb-4">
+          <div className="h-11 w-11 rounded-xl bg-muted flex items-center justify-center">
+            <ShieldCheck size={20} className="text-primary-dark" />
+          </div>
+        </div>
+        <h1 className="text-xl font-bold text-foreground">Request submitted</h1>
+        <p className="text-sm text-muted-foreground mt-2">
+          Your account was created and an admin access request is pending approval. You can sign in
+          normally, but admin features unlock only once an existing administrator approves your request.
+        </p>
+        <Link
+          href="/login"
+          className="inline-flex h-11 items-center justify-center rounded-2xl px-5 mt-6 text-sm font-semibold bg-primary text-primary-foreground shadow-sm hover:brightness-105"
+        >
+          Go to Sign In
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-sm rounded-3xl bg-card p-8 shadow-[0_8px_30px_rgba(33,26,20,0.08)]">
+      <Link
+        href="/signup"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground mb-4"
+      >
+        <ArrowLeft size={14} />
+        Back
+      </Link>
+
       <div className="flex justify-center mb-6">
         <Logo size="sm" />
       </div>
 
-      <h1 className="text-2xl font-bold text-center text-foreground">Create account</h1>
-      <p className="text-sm text-center text-muted-foreground mt-1 mb-6">Sign up to continue</p>
+      <h1 className="text-2xl font-bold text-center text-foreground">Request Admin Access</h1>
+      <p className="text-sm text-center text-muted-foreground mt-1 mb-6">
+        Your account is created immediately; admin access requires approval from an existing administrator.
+      </p>
 
       {serverError && (
         <div className="mb-4 p-3 bg-destructive/10 border border-destructive/30 text-destructive rounded-xl text-sm">
@@ -60,6 +97,11 @@ export default function SignUpForm() {
           <label className="block text-xs font-medium text-muted-foreground mb-1.5">Email Address</label>
           <Input type="email" placeholder="you@example.com" {...register("email")} />
           {errors.email && <p className="text-destructive text-xs mt-1">{errors.email.message}</p>}
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">Phone Number</label>
+          <Input placeholder="98XXXXXXXX" {...register("phoneNumber")} />
         </div>
 
         <div>
@@ -92,16 +134,9 @@ export default function SignUpForm() {
         </div>
 
         <Button type="submit" disabled={isLoading} className="w-full mt-2">
-          {isLoading ? "Creating Account..." : "Sign Up"}
+          {isLoading ? "Submitting..." : "Submit Request"}
         </Button>
       </form>
-
-      <p className="text-sm text-center mt-6 text-muted-foreground">
-        Already have an account?{" "}
-        <Link className="font-semibold text-primary-dark hover:underline" href="/login">
-          Sign In
-        </Link>
-      </p>
     </div>
   );
 }

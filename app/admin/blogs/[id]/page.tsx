@@ -21,7 +21,7 @@ export default async function Page({
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">Blog Details</h1>
+        <h1 className="text-2xl font-semibold text-foreground">Blog Details</h1>
         <div className="flex gap-2">
           <Link href={`/admin/blogs/${id}/edit`}>
             <button className="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition">
@@ -29,7 +29,7 @@ export default async function Page({
             </button>
           </Link>
           <Link href="/admin/blogs">
-            <button className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-300 transition">
+            <button className="bg-muted text-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-muted/70 transition">
               Back
             </button>
           </Link>
@@ -38,24 +38,24 @@ export default async function Page({
 
       <div className="space-y-4">
         <div className="mb-4">
-          <span className="text-sm text-gray-500 font-medium">Author:</span>
-          <p className="mt-1 text-gray-800">{blog.authorId?.email}</p>
+          <span className="text-sm text-muted-foreground font-medium">Author:</span>
+          <p className="mt-1 text-foreground">{blog.authorId?.email}</p>
         </div>
 
-        <div className="mb-4 text-xl font-bold">
+        <div className="mb-4 text-xl font-bold text-foreground">
           Blog Title: {blog.title}
         </div>
 
         <div className="mb-4">
-          <span className="text-sm text-gray-500 font-medium">Published:</span>
-          <p className="mt-1 text-gray-600 text-sm">
+          <span className="text-sm text-muted-foreground font-medium">Published:</span>
+          <p className="mt-1 text-muted-foreground text-sm">
             {new Date(blog.createdAt).toLocaleString()}
           </p>
         </div>
 
         <div className="mb-4">
-          <span className="text-sm text-gray-500 font-medium">Content:</span>
-          <div className="mt-2 p-4 bg-gray-50 rounded-lg border text-gray-800 whitespace-pre-wrap leading-relaxed">
+          <span className="text-sm text-muted-foreground font-medium">Content:</span>
+          <div className="mt-2 p-4 bg-muted rounded-lg border border-border text-foreground whitespace-pre-wrap leading-relaxed">
             {blog.content}
           </div>
         </div>

@@ -48,10 +48,10 @@ export default function EditUserForm({ user }: { user: User }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+    <form onSubmit={handleSubmit} className="space-y-5 bg-card p-6 rounded-xl border border-border shadow-sm">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Full Name
           </label>
           <input
@@ -59,12 +59,12 @@ export default function EditUserForm({ user }: { user: User }) {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
-            className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+            className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Email Address
           </label>
           <input
@@ -72,30 +72,30 @@ export default function EditUserForm({ user }: { user: User }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+            className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Phone Number
           </label>
           <input
             type="text"
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+            className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Role
           </label>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black bg-white"
+            className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="user">User</option>
             <option value="admin">Admin</option>
@@ -103,23 +103,23 @@ export default function EditUserForm({ user }: { user: User }) {
         </div>
       </div>
 
-      <hr className="my-4" />
+      <hr className="my-4 border-border" />
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          New Password <span className="text-gray-400 font-normal">(Leave blank to keep current)</span>
+        <label className="block text-sm font-medium text-foreground mb-1">
+          New Password <span className="text-muted-foreground font-normal">(Leave blank to keep current)</span>
         </label>
         <input
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 w-full sm:max-w-md focus:outline-none focus:ring-2 focus:ring-black"
+          className="border border-input rounded-lg px-3 py-2 w-full sm:max-w-md bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder="New password"
         />
       </div>
 
       {error && (
-        <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-3">
+        <div className="text-destructive text-sm bg-destructive/10 border border-destructive/30 rounded-lg p-3">
           {error}
         </div>
       )}
@@ -134,7 +134,7 @@ export default function EditUserForm({ user }: { user: User }) {
         <button
           type="submit"
           disabled={loading}
-          className="bg-black text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-800 transition disabled:opacity-50"
+          className="bg-primary text-primary-foreground px-6 py-2 rounded-lg font-medium hover:brightness-105 transition disabled:opacity-50"
         >
           {loading ? "Saving..." : "Save Changes"}
         </button>
