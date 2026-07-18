@@ -23,29 +23,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const checkAuth = async () => {
+  const checkAuth = () => {
     const token = Cookies.get("token");
     if (!token) {
-      setUser(null);
-      setLoading(false);
-      return;
+      // Defer via a promise callback (rather than setting state synchronously
+      // in the effect body) so the update happens in a genuine async
+      // continuation, matching the whoami() branch below.
+      return Promise.resolve().then(() => {
+        setUser(null);
+        setLoading(false);
+      });
     }
-    try {
-      const result = await whoami();
-      setUser(result.data);
-      Cookies.set("role", result.data.role, { expires: 7 });
-    } catch {
-      Cookies.remove("token");
-      Cookies.remove("role");
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
+    return whoami()
+      .then((result) => {
+        setUser(result.data);
+        Cookies.set("role", result.data.role, { expires: 7 });
+      })
+      .catch(() => {
+        Cookies.remove("token");
+        Cookies.remove("role");
+        setUser(null);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
     checkAuth();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const logout = () => {
