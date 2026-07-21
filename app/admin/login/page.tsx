@@ -1,9 +1,10 @@
 import AdminLoginForm from "@/app/(auth)/components/AdminLoginForm";
+import AuthShell from "@/app/components/auth/AuthShell";
 
 export default function AdminLoginPage() {
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center p-6">
+    <AuthShell tagline="Manage QuickDine from the admin console.">
       <AdminLoginForm />
-    </main>
+    </AuthShell>
   );
 }
