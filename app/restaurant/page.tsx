@@ -2,98 +2,129 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getMyRestaurant, updateMyRestaurant, type Restaurant } from "@/lib/api/restaurants";
-import { Store, Menu as MenuIcon, ReceiptText } from "lucide-react";
+import Image from "next/image";
+import { getMyRestaurant, type Restaurant } from "@/lib/api/restaurants";
+import { getMyMenu, type MenuItem } from "@/lib/api/menu";
+import PageTransition from "@/app/components/motion/PageTransition";
+import { StaggerGrid, StaggerItem } from "@/app/components/motion/StaggerGrid";
+import { UtensilsCrossed, CheckCircle2, Zap, ImageIcon } from "lucide-react";
 
 export default function RestaurantOverviewPage() {
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<MenuItem[] | null>(null);
   const [error, setError] = useState("");
-  const [toggling, setToggling] = useState(false);
 
-  const load = () => {
-    setLoading(true);
-    getMyRestaurant()
-      .then((res) => setRestaurant(res.data))
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Failed to load restaurant"))
-      .finally(() => setLoading(false));
-  };
+  useEffect(() => {
+    Promise.all([getMyRestaurant(), getMyMenu()])
+      .then(([r, m]) => {
+        setRestaurant(r.data);
+        setItems(m.data);
+      })
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Failed to load restaurant details"));
+  }, []);
 
-  useEffect(load, []);
-
-  const toggleOpen = async () => {
-    if (!restaurant) return;
-    setToggling(true);
-    try {
-      const formData = new FormData();
-      formData.append("isOpen", String(!restaurant.isOpen));
-      const res = await updateMyRestaurant(formData);
-      setRestaurant(res.data);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to update status");
-    } finally {
-      setToggling(false);
-    }
-  };
-
-  if (loading) return <p className="text-muted-foreground">Loading...</p>;
-
-  if (error && !restaurant) {
+  if (error) {
     return (
-      <div className="bg-card rounded-3xl shadow-[0_8px_30px_rgba(33,26,20,0.06)] p-8">
-        <p className="text-destructive">{error}</p>
+      <div className="flex flex-col items-center py-16 text-center">
+        <p style={{ color: "#B3261E" }}>Failed to load restaurant details</p>
       </div>
     );
   }
 
+  if (!restaurant || items === null) {
+    return (
+      <div className="flex justify-center py-16">
+        <div className="h-8 w-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "#FFB800", borderTopColor: "transparent" }} />
+      </div>
+    );
+  }
+
+  const availableCount = items.filter((i) => i.isAvailable).length;
+
   return (
-    <div className="space-y-6">
-      <div className="bg-card rounded-3xl shadow-[0_8px_30px_rgba(33,26,20,0.06)] p-8">
-        <div className="flex items-center justify-between mb-2">
-          <h1 className="text-2xl font-bold text-foreground">{restaurant?.name}</h1>
-          <span
-            className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-              restaurant?.isOpen ? "bg-primary/10 text-primary-dark" : "bg-destructive/10 text-destructive"
-            }`}
-          >
-            {restaurant?.isOpen ? "Open" : "Closed"}
-          </span>
-        </div>
-        <p className="text-muted-foreground mb-6">
-          {restaurant?.address || "Add your address in Restaurant Profile"}
+    <PageTransition>
+      <div>
+        <h1 className="text-[26px] font-bold" style={{ color: "#2B2118" }}>
+          Welcome back, {restaurant.name}!
+        </h1>
+        <p className="mt-1.5 text-base" style={{ color: "#5B5147" }}>
+          {restaurant.isOpen ? "Your restaurant is open for pre-orders." : "Your restaurant is currently marked closed."}
         </p>
-        <button
-          onClick={toggleOpen}
-          disabled={toggling}
-          className="inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold bg-gradient-to-br from-primary to-primary-dark text-primary-foreground shadow-sm hover:brightness-105 disabled:opacity-50"
-        >
-          {toggling ? "Updating..." : restaurant?.isOpen ? "Close Restaurant" : "Open Restaurant"}
-        </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Link
-          href="/restaurant/profile"
-          className="flex items-center gap-3 p-5 bg-card rounded-2xl shadow-[0_2px_8px_rgba(33,26,20,0.04)] hover:shadow-md transition"
-        >
-          <Store size={22} className="text-primary-dark" />
-          <span className="font-semibold text-foreground">Profile</span>
-        </Link>
-        <Link
-          href="/restaurant/menu"
-          className="flex items-center gap-3 p-5 bg-card rounded-2xl shadow-[0_2px_8px_rgba(33,26,20,0.04)] hover:shadow-md transition"
-        >
-          <MenuIcon size={22} className="text-primary-dark" />
-          <span className="font-semibold text-foreground">Menu</span>
-        </Link>
-        <Link
-          href="/restaurant/orders"
-          className="flex items-center gap-3 p-5 bg-card rounded-2xl shadow-[0_2px_8px_rgba(33,26,20,0.04)] hover:shadow-md transition"
-        >
-          <ReceiptText size={22} className="text-primary-dark" />
-          <span className="font-semibold text-foreground">Orders</span>
+      <div className="grid grid-cols-2 gap-3.5 mt-6">
+        <div className="bg-white rounded-2xl border p-4" style={{ borderColor: "#E7DCCB" }}>
+          <UtensilsCrossed size={22} style={{ color: "#9C6B00" }} />
+          <p className="mt-2.5 text-[22px] font-bold" style={{ color: "#2B2118" }}>{items.length}</p>
+          <p className="text-[13px]" style={{ color: "#5B5147" }}>Menu Items</p>
+        </div>
+        <div className="bg-white rounded-2xl border p-4" style={{ borderColor: "#E7DCCB" }}>
+          <CheckCircle2 size={22} style={{ color: "#9C6B00" }} />
+          <p className="mt-2.5 text-[22px] font-bold" style={{ color: "#2B2118" }}>{availableCount}</p>
+          <p className="text-[13px]" style={{ color: "#5B5147" }}>Available</p>
+        </div>
+      </div>
+
+      <div
+        className="rounded-2xl p-[18px] border flex items-start gap-4 mt-6"
+        style={{ backgroundColor: "rgba(255,184,0,0.1)", borderColor: "rgba(255,184,0,0.5)" }}
+      >
+        <div className="h-11 w-11 shrink-0 rounded-full flex items-center justify-center p-2.5" style={{ backgroundColor: "#FFF6D6" }}>
+          <Zap size={22} style={{ color: "#FFB800" }} />
+        </div>
+        <div>
+          <p className="text-[17px] font-bold" style={{ color: "#3D3126" }}>Grow your pre-orders</p>
+          <p className="mt-1 text-[13px] leading-snug" style={{ color: "rgba(91,81,71,0.85)" }}>
+            Keep your menu up to date so travelers can order ahead and skip the wait when they
+            arrive.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between mt-8">
+        <h2 className="text-[22px] font-bold" style={{ color: "#2B2118" }}>Recent Menu Items</h2>
+        <Link href="/restaurant/menu" className="text-sm font-bold" style={{ color: "#9B7300" }}>
+          See All
         </Link>
       </div>
-    </div>
+
+      {items.length === 0 ? (
+        <div className="bg-white rounded-2xl border p-5 text-center mt-4" style={{ borderColor: "#E7DCCB" }}>
+          <UtensilsCrossed size={40} className="mx-auto" style={{ color: "#9C6B00" }} />
+          <p className="mt-3" style={{ color: "#5B5147" }}>You haven&apos;t added any menu items yet.</p>
+          <Link
+            href="/restaurant/menu/new"
+            className="inline-flex mt-3.5 h-11 items-center justify-center rounded-2xl px-5 text-sm font-bold"
+            style={{ backgroundColor: "#FFB800", color: "#000000" }}
+          >
+            Add Menu Item
+          </Link>
+        </div>
+      ) : (
+        <StaggerGrid className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3 mt-4">
+          {items.slice(0, 3).map((item) => (
+            // Non-clickable, matching quickdine's exact "dead tap" -- to edit,
+            // the owner must go via the Menu tab.
+            <StaggerItem key={item.id}>
+              <div className="h-full bg-white rounded-2xl border p-3.5 flex items-center gap-3.5" style={{ borderColor: "#E7DCCB" }}>
+                <div className="h-14 w-14 shrink-0 rounded-2xl overflow-hidden relative flex items-center justify-center" style={{ backgroundColor: "#F0EAE1" }}>
+                  {item.image ? (
+                    <Image src={item.image} alt={item.name} fill sizes="56px" className="object-cover" />
+                  ) : (
+                    <ImageIcon size={22} style={{ color: "#9C6B00" }} />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-[15px] truncate" style={{ color: "#3D3126" }}>{item.name}</p>
+                  <p className="text-[13px] font-bold mt-0.5" style={{ color: "#FFB800" }}>
+                    Rs. {item.price.toFixed(0)} • {item.tokenPrice.toFixed(0)} tokens
+                  </p>
+                </div>
+              </div>
+            </StaggerItem>
+          ))}
+        </StaggerGrid>
+      )}
+    </PageTransition>
   );
 }

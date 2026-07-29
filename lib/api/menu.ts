@@ -1,10 +1,10 @@
 import Cookies from "js-cookie";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:5000/api/v1";
+import { API_BASE_URL as BASE_URL } from "../config";
 
 export interface MenuItem {
   id: string;
   restaurant: string;
+  restaurantName?: string;
   name: string;
   description: string | null;
   price: number;
@@ -14,16 +14,44 @@ export interface MenuItem {
   isAvailable: boolean;
 }
 
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 function authHeaders(): Record<string, string> {
   const token = Cookies.get("token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
+
+// GET /api/v1/menu -- aggregate, cross-restaurant browse (public). Powers the
+// customer dashboard's "Featured Cafeterias" food-item grid.
+export const getAllMenuItems = async (params: { page?: number; limit?: number; search?: string } = {}) => {
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.limit) query.set("limit", String(params.limit));
+  if (params.search) query.set("search", params.search);
+
+  const res = await fetch(`${BASE_URL}/menu?${query.toString()}`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to load menu items");
+  return data as { success: boolean; data: MenuItem[]; meta: PaginationMeta };
+};
 
 export const getMenuByRestaurant = async (restaurantId: string) => {
   const res = await fetch(`${BASE_URL}/menu/${restaurantId}`);
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Failed to load menu");
   return data as { success: boolean; data: MenuItem[] };
+};
+
+export const getMenuItemById = async (id: string) => {
+  const res = await fetch(`${BASE_URL}/menu/item/${id}`, { headers: authHeaders() });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to load menu item");
+  return data as { success: boolean; data: MenuItem };
 };
 
 export const getMyMenu = async () => {

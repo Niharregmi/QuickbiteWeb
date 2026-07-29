@@ -6,8 +6,11 @@ export interface ButtonProps
 }
 
 const variantClasses: Record<string, string> = {
+  // quickdine's primary buttons are a flat #FFB800 fill with black text
+  // (Colors.black, not a gradient) -- e.g. Sign In / Create Account / Confirm
+  // & Create Account. The gradient treatment is reserved for logo/icon badges.
   primary:
-    "bg-gradient-to-br from-primary to-primary-dark text-primary-foreground shadow-sm hover:brightness-105 active:brightness-95",
+    "bg-primary text-primary-foreground shadow-sm hover:brightness-105 active:brightness-95",
   secondary:
     "bg-card text-foreground border border-border hover:bg-muted/60",
   ghost: "bg-transparent text-foreground hover:bg-muted/60",

@@ -55,19 +55,19 @@ export default function CreateUserPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900">Add New User</h1>
+        <h1 className="text-2xl font-semibold text-foreground">Add New User</h1>
         <button
           onClick={() => router.back()}
-          className="text-gray-600 hover:text-gray-900 transition"
+          className="text-muted-foreground hover:text-foreground transition"
         >
           Cancel
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+      <form onSubmit={handleSubmit} className="space-y-5 bg-card p-6 rounded-xl border border-border shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Full Name
             </label>
             <input
@@ -75,13 +75,13 @@ export default function CreateUserPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+              className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder="John Doe"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Email Address
             </label>
             <input
@@ -89,13 +89,13 @@ export default function CreateUserPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+              className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder="john@example.com"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-foreground mb-1">
               Password
             </label>
             <input
@@ -103,33 +103,33 @@ export default function CreateUserPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+              className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder="Min 6 characters"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Phone Number <span className="text-gray-400 font-normal">(Optional)</span>
+            <label className="block text-sm font-medium text-foreground mb-1">
+              Phone Number <span className="text-muted-foreground font-normal">(Optional)</span>
             </label>
             <input
               type="text"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black"
+              className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder="+1 234 567 890"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             Role
           </label>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-black bg-white"
+            className="border border-input rounded-lg px-3 py-2 w-full bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="user">User</option>
             <option value="admin">Admin</option>
@@ -137,7 +137,7 @@ export default function CreateUserPage() {
         </div>
 
         {error && (
-          <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-3">
+          <div className="text-destructive text-sm bg-destructive/10 border border-destructive/30 rounded-lg p-3">
             {error}
           </div>
         )}
@@ -152,7 +152,7 @@ export default function CreateUserPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-black text-white px-6 py-2.5 rounded-lg font-medium hover:bg-gray-800 transition disabled:opacity-50"
+            className="w-full bg-primary text-primary-foreground px-6 py-2.5 rounded-lg font-medium hover:brightness-105 transition disabled:opacity-50"
           >
             {loading ? "Creating..." : "Create User"}
           </button>

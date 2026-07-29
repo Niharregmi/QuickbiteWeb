@@ -22,10 +22,10 @@ export default async function UsersPage({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900">User Management</h1>
+        <h1 className="text-2xl font-semibold text-foreground">User Management</h1>
         <Link
           href="/admin/users/create"
-          className="bg-black text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition shadow-sm"
+          className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:brightness-105 transition shadow-sm"
         >
           + Add User
         </Link>
