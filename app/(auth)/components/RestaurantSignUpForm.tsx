@@ -10,6 +10,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, UtensilsCrossed, ArrowLeft } from "lucide-react";
+import GoogleAuthButton from "@/app/components/auth/GoogleAuthButton";
 
 // Step 1 of quickdine's two-step restaurant signup: business details only.
 // No API call happens here -- "Continue" hands the values to step 2
@@ -40,7 +41,7 @@ export default function RestaurantSignUpForm({
   return (
     <div className="w-full max-w-sm mx-auto">
       <button
-        onClick={() => router.back()}
+        onClick={() => (window.history.length > 1 ? router.back() : router.replace("/signup"))}
         aria-label="Back"
         className="mb-2 -ml-2 h-9 w-9 flex items-center justify-center"
         style={{ color: "#2B2118" }}
@@ -97,7 +98,13 @@ export default function RestaurantSignUpForm({
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {errors.password && <p className="text-destructive text-xs mt-1">{errors.password.message}</p>}
+          {errors.password ? (
+            <p className="text-destructive text-xs mt-1">{errors.password.message}</p>
+          ) : (
+            <p className="text-muted-foreground text-xs mt-1">
+              At least 8 characters, with one capital letter, one number, and one special character.
+            </p>
+          )}
         </div>
 
         <div>
@@ -133,6 +140,14 @@ export default function RestaurantSignUpForm({
           Continue
         </Button>
       </form>
+
+      <div className="flex items-center gap-3 my-8">
+        <div className="h-px flex-1" style={{ backgroundColor: "#E7DCCB" }} />
+        <span className="text-sm font-bold" style={{ color: "#5B5147" }}>OR</span>
+        <div className="h-px flex-1" style={{ backgroundColor: "#E7DCCB" }} />
+      </div>
+
+      <GoogleAuthButton intent="restaurant" />
 
       <p className="text-center mt-5">
         <Link className="font-bold text-[15px]" style={{ color: "#9B7300" }} href="/login/restaurant">

@@ -10,7 +10,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { registerUser } from "@/lib/api/auth";
-import { Eye, EyeOff, UtensilsCrossed, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, UtensilsCrossed, ArrowLeft, MailCheck } from "lucide-react";
+import GoogleAuthButton from "@/app/components/auth/GoogleAuthButton";
 
 export default function CustomerSignUpForm() {
   const [isLoading, setIsLoading] = useState(false);
@@ -18,6 +19,7 @@ export default function CustomerSignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const router = useRouter();
   const { register, handleSubmit, formState: { errors } } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
@@ -39,17 +41,40 @@ export default function CustomerSignUpForm() {
         password: data.password,
         phoneNumber: data.phoneNumber,
       });
-      setTimeout(() => router.replace("/login"), 800);
+      setSubmitted(true);
     } catch (error: unknown) {
       setServerError(error instanceof Error ? error.message : "Registration failed");
+    } finally {
       setIsLoading(false);
     }
   };
 
+  if (submitted) {
+    return (
+      <div className="w-full max-w-sm mx-auto text-center">
+        <div className="flex justify-center mb-4">
+          <div className="h-11 w-11 rounded-2xl flex items-center justify-center" style={{ backgroundColor: "#F8C400" }}>
+            <MailCheck size={24} className="text-black" />
+          </div>
+        </div>
+        <h1 className="text-2xl font-bold" style={{ color: "#2B2118" }}>Check your email</h1>
+        <p className="mt-2 text-base" style={{ color: "#5B5147" }}>
+          We sent a verification link to your inbox. Click it to activate your account, then sign in.
+        </p>
+        <Link
+          href="/login"
+          className="inline-flex h-14 items-center justify-center rounded-2xl px-6 mt-6 text-base font-bold bg-primary text-primary-foreground"
+        >
+          Go to Sign In
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-sm mx-auto">
       <button
-        onClick={() => router.back()}
+        onClick={() => (window.history.length > 1 ? router.back() : router.replace("/signup"))}
         aria-label="Back"
         className="mb-2 -ml-2 h-9 w-9 flex items-center justify-center"
         style={{ color: "#2B2118" }}
@@ -114,7 +139,13 @@ export default function CustomerSignUpForm() {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {errors.password && <p className="text-destructive text-xs mt-1">{errors.password.message}</p>}
+          {errors.password ? (
+            <p className="text-destructive text-xs mt-1">{errors.password.message}</p>
+          ) : (
+            <p className="text-muted-foreground text-xs mt-1">
+              At least 8 characters, with one capital letter, one number, and one special character.
+            </p>
+          )}
         </div>
 
         <div>
@@ -149,6 +180,14 @@ export default function CustomerSignUpForm() {
           {isLoading ? "Creating Account..." : "Create Account"}
         </Button>
       </form>
+
+      <div className="flex items-center gap-3 my-8">
+        <div className="h-px flex-1" style={{ backgroundColor: "#E7DCCB" }} />
+        <span className="text-sm font-bold" style={{ color: "#5B5147" }}>OR</span>
+        <div className="h-px flex-1" style={{ backgroundColor: "#E7DCCB" }} />
+      </div>
+
+      <GoogleAuthButton intent="customer" />
 
       <p className="text-center mt-5">
         <Link className="font-bold text-[15px]" style={{ color: "#9B7300" }} href="/login">

@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-// Leaflet's CSS is imported globally in app/globals.css instead of here --
-// importing it inside a next/dynamic(ssr:false) component was unreliable
-// under Turbopack's chunk splitting and left the map container unstyled
-// (invisible/zero-height tiles).
 
 export interface LiveMapMarker {
   lat: number;
@@ -14,11 +10,7 @@ export interface LiveMapMarker {
   color: string;
 }
 
-// A free, no-API-key map (Leaflet + OpenStreetMap tiles) -- unlike Google
-// Maps, OSM tiles need no key/billing account, which is what the previous
-// placeholder was blocked on. Markers are plain colored divIcons rather than
-// Leaflet's default marker images, since those default image URLs break
-// under Next.js/webpack bundling.
+
 export default function LiveMap({ markers }: { markers: LiveMapMarker[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);

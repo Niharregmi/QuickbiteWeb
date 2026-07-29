@@ -5,8 +5,10 @@ export const ORDER_STATUSES = [
   "pending",
   "placed",
   "prep",
+  "ingredients_prepping",
   "cooking",
   "ready",
+  "late",
   "completed",
   "cancelled",
   "no_show",
@@ -36,6 +38,11 @@ export interface Order {
   restaurantLocation: { latitude: number; longitude: number };
   distanceMeters: number | null;
   lastLocationUpdate: string | null;
+  restaurantPrepTimeMins: number | null;
+  cookingStartedAt: string | null;
+  foodFinishedAt: string | null;
+  customerManualLate: boolean;
+  estimatedArrivalTimeMins?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -56,6 +63,7 @@ function authHeaders(): Record<string, string> {
 export const createOrder = async (payload: {
   restaurantId: string;
   items: { menuItemId: string; quantity: number }[];
+  estimatedArrivalTimeMins?: number;
 }) => {
   const res = await fetch(`${BASE_URL}/orders`, {
     method: "POST",
@@ -88,11 +96,11 @@ export const getOrderById = async (id: string) => {
   return data as { success: boolean; data: Order };
 };
 
-export const updateOrderStatus = async (id: string, status: OrderStatus) => {
+export const updateOrderStatus = async (id: string, status: OrderStatus, restaurantPrepTimeMins?: number, customerManualLate?: boolean) => {
   const res = await fetch(`${BASE_URL}/orders/${id}/status`, {
     method: "PATCH",
     headers: authHeaders(),
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({ status, restaurantPrepTimeMins, customerManualLate }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Failed to update order status");
@@ -124,10 +132,12 @@ export const cancelOrder = async (id: string) => {
 // everything after that advances one step at a time. Mirrors the backend's ORDER_STATUS_TRANSITIONS.
 export const ORDER_STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ["placed", "cancelled"],
-  placed: ["prep", "cancelled"],
+  placed: ["prep", "ingredients_prepping", "cancelled"],
+  ingredients_prepping: ["prep", "cooking", "cancelled"],
   prep: ["cooking", "cancelled"],
   cooking: ["ready", "cancelled"],
-  ready: ["completed", "cancelled"],
+  ready: ["completed", "late", "cancelled"],
+  late: ["completed", "no_show", "cancelled"],
   completed: [],
   cancelled: [],
   no_show: [],

@@ -13,6 +13,7 @@ import Cookies from "js-cookie";
 import { loginUser } from "@/lib/api/auth";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { Eye, EyeOff, UtensilsCrossed, ArrowLeft } from "lucide-react";
+import GoogleAuthButton from "@/app/components/auth/GoogleAuthButton";
 
 export default function RestaurantLoginForm() {
   const [isLoading, setIsLoading] = useState(false);
@@ -133,6 +134,14 @@ export default function RestaurantLoginForm() {
           {isLoading ? "Signing In..." : "Sign In"}
         </Button>
       </form>
+
+      <div className="flex items-center gap-3 my-8">
+        <div className="h-px flex-1" style={{ backgroundColor: "#E7DCCB" }} />
+        <span className="text-sm font-bold" style={{ color: "#5B5147" }}>OR</span>
+        <div className="h-px flex-1" style={{ backgroundColor: "#E7DCCB" }} />
+      </div>
+
+      <GoogleAuthButton intent="restaurant" />
 
       <p className="text-center mt-10" style={{ color: "#5B5147" }}>
         Don&apos;t have a restaurant account?{" "}

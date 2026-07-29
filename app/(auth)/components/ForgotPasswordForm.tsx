@@ -6,13 +6,9 @@ import Link from "next/link";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Eye, EyeOff, UtensilsCrossed, ArrowLeft } from "lucide-react";
+import { strongPasswordSchema } from "@/lib/validators/password";
+import { requestPasswordReset, resetPassword as resetPasswordApi } from "@/lib/api/auth";
 
-// IMPORTANT: this entire flow is a literal port of quickdine's fully-mocked
-// ForgotPasswordPage -- there is no real backend password-reset endpoint.
-// Both stages just wait a fake 800ms and always "succeed" regardless of what
-// was entered. A real backend contract would be needed before this ships to
-// production; preserved as-documented per the parity spec rather than wiring
-// a fake flow up to a real endpoint that doesn't exist.
 export default function ForgotPasswordForm({ variant = "customer" }: { variant?: "customer" | "restaurant" }) {
   const router = useRouter();
   const isRestaurant = variant === "restaurant";
@@ -44,18 +40,18 @@ export default function ForgotPasswordForm({ variant = "customer" }: { variant?:
       return;
     }
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const res = await requestPasswordReset(email);
       setCodeSent(true);
-      setMessage(
-        isRestaurant
-          ? "If a restaurant account exists for that email, a reset code has been sent."
-          : "If an account exists for that email, a reset code has been sent."
-      );
-    }, 800);
+      setMessage(res.message);
+    } catch (err: unknown) {
+      setEmailError(err instanceof Error ? err.message : "Failed to send reset code");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const resetPassword = async (e: React.FormEvent) => {
+  const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     let valid = true;
     setCodeError("");
@@ -69,11 +65,9 @@ export default function ForgotPasswordForm({ variant = "customer" }: { variant?:
       setCodeError("Code must be 6 digits");
       valid = false;
     }
-    if (!password) {
-      setPasswordError("Please enter a new password");
-      valid = false;
-    } else if (password.length < 6) {
-      setPasswordError("Password must be at least 6 characters");
+    const passwordResult = strongPasswordSchema.safeParse(password);
+    if (!passwordResult.success) {
+      setPasswordError(passwordResult.error.issues[0]?.message ?? "Invalid password");
       valid = false;
     }
     if (!confirmPassword) {
@@ -87,17 +81,24 @@ export default function ForgotPasswordForm({ variant = "customer" }: { variant?:
 
     setIsLoading(true);
     setError("");
-    setTimeout(() => {
-      setIsLoading(false);
-      setMessage("Password reset! Please sign in with your new password.");
+    try {
+      const res = await resetPasswordApi(email, code, password);
+      setMessage(res.message);
       setTimeout(() => router.replace(isRestaurant ? "/login/restaurant" : "/login"), 800);
-    }, 800);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to reset password");
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="w-full max-w-sm mx-auto">
       <button
-        onClick={() => router.back()}
+        onClick={() =>
+          window.history.length > 1
+            ? router.back()
+            : router.replace(isRestaurant ? "/login/restaurant" : "/login")
+        }
         aria-label="Back"
         className="mb-2 -ml-2 h-9 w-9 flex items-center justify-center"
         style={{ color: "#2B2118" }}
@@ -152,7 +153,7 @@ export default function ForgotPasswordForm({ variant = "customer" }: { variant?:
           </Button>
         </form>
       ) : (
-        <form onSubmit={resetPassword} className="space-y-5">
+        <form onSubmit={handleResetPassword} className="space-y-5">
           <div>
             <label className="block text-sm font-bold mb-2" style={{ color: "#5B5147" }}>Reset Code</label>
             <Input
@@ -183,7 +184,13 @@ export default function ForgotPasswordForm({ variant = "customer" }: { variant?:
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            {passwordError && <p className="text-destructive text-xs mt-1">{passwordError}</p>}
+            {passwordError ? (
+              <p className="text-destructive text-xs mt-1">{passwordError}</p>
+            ) : (
+              <p className="text-muted-foreground text-xs mt-1">
+                At least 8 characters, with one capital letter, one number, and one special character.
+              </p>
+            )}
           </div>
           <div>
             <label className="block text-sm font-bold mb-2" style={{ color: "#5B5147" }}>Confirm New Password</label>

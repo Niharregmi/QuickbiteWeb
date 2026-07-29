@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -8,7 +9,12 @@ import { getRestaurantById, type Restaurant } from "@/lib/api/restaurants";
 import { getMenuByRestaurant, type MenuItem } from "@/lib/api/menu";
 import { useCart } from "@/lib/contexts/CartContext";
 import ReviewSection from "@/app/components/ReviewSection";
+import type { LiveMapMarker } from "@/app/components/LiveMap";
 import { Store, Heart, Share2, Navigation } from "lucide-react";
+
+// Leaflet touches `window`/`document` at import time, so it can only ever run
+// client-side -- ssr: false keeps it out of the server render entirely.
+const LiveMap = dynamic(() => import("@/app/components/LiveMap"), { ssr: false });
 
 // Mirrors quickdine's adaptive-precision GPS bands. Browsers have no tunable
 // distanceFilter/accuracy-band API the way Geolocator does, so we compute the
@@ -66,9 +72,10 @@ export default function RestaurantDetails() {
   const menu = loading ? [] : result?.menu ?? [];
   const error = loading ? "" : result?.error ?? "";
 
-  // Live GPS distance card
+  // Live GPS distance card + map
   const [distanceState, setDistanceState] = useState<"denied" | "finding" | "known">("finding");
   const [distanceMeters, setDistanceMeters] = useState<number | null>(null);
+  const [customerPos, setCustomerPos] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
     if (!restaurant?.location) return;
@@ -79,6 +86,7 @@ export default function RestaurantDetails() {
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
         setDistanceState("known");
+        setCustomerPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setDistanceMeters(
           haversineMeters(
             pos.coords.latitude,
@@ -101,6 +109,22 @@ export default function RestaurantDetails() {
   }, [restaurant?.location]);
 
   const band = distanceMeters != null ? BANDS.find((b) => distanceMeters >= b.min) : null;
+
+  const mapMarkers = useMemo<LiveMapMarker[]>(() => {
+    const list: LiveMapMarker[] = [];
+    if (restaurant?.location) {
+      list.push({
+        lat: restaurant.location.latitude,
+        lng: restaurant.location.longitude,
+        label: restaurant.name,
+        color: "#F97316",
+      });
+    }
+    if (customerPos) {
+      list.push({ lat: customerPos.lat, lng: customerPos.lng, label: "You", color: "#3B82F6" });
+    }
+    return list;
+  }, [restaurant?.location, restaurant?.name, customerPos]);
 
   const grouped = menu.reduce<Record<string, MenuItem[]>>((acc, item) => {
     const key = item.category || "General";
@@ -194,6 +218,15 @@ export default function RestaurantDetails() {
                             : band?.label}
                       </p>
                     </div>
+                  </div>
+                )}
+
+                {restaurant.location && (
+                  <div
+                    className="relative h-48 mt-4 rounded-xl overflow-hidden border border-border"
+                    style={{ backgroundColor: "#E7DCCB" }}
+                  >
+                    <LiveMap markers={mapMarkers} />
                   </div>
                 )}
               </div>

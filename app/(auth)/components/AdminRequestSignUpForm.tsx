@@ -10,6 +10,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { registerAdminRequest } from "@/lib/api/auth";
 import { Eye, EyeOff, ArrowLeft, ShieldCheck } from "lucide-react";
+import GoogleAuthButton from "@/app/components/auth/GoogleAuthButton";
 
 export default function AdminRequestSignUpForm() {
   const [isLoading, setIsLoading] = useState(false);
@@ -46,10 +47,11 @@ export default function AdminRequestSignUpForm() {
             <ShieldCheck size={20} className="text-primary-dark" />
           </div>
         </div>
-        <h1 className="text-xl font-bold text-foreground">Request submitted</h1>
+        <h1 className="text-xl font-bold text-foreground">Check your email</h1>
         <p className="text-sm text-muted-foreground mt-2">
-          Your account was created and an admin access request is pending approval. You can sign in
-          normally, but admin features unlock only once an existing administrator approves your request.
+          Your account was created and an admin access request is pending approval. Click the
+          verification link we just emailed you before signing in -- admin features unlock only
+          once an existing administrator approves your request.
         </p>
         <Link
           href="/login"
@@ -122,7 +124,13 @@ export default function AdminRequestSignUpForm() {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {errors.password && <p className="text-destructive text-xs mt-1">{errors.password.message}</p>}
+          {errors.password ? (
+            <p className="text-destructive text-xs mt-1">{errors.password.message}</p>
+          ) : (
+            <p className="text-muted-foreground text-xs mt-1">
+              At least 8 characters, with one capital letter, one number, and one special character.
+            </p>
+          )}
         </div>
 
         <div>
@@ -137,6 +145,14 @@ export default function AdminRequestSignUpForm() {
           {isLoading ? "Submitting..." : "Submit Request"}
         </Button>
       </form>
+
+      <div className="flex items-center gap-3 my-6">
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-xs font-bold text-muted-foreground">OR</span>
+        <div className="h-px flex-1 bg-border" />
+      </div>
+
+      <GoogleAuthButton intent="admin_request" />
     </div>
   );
 }

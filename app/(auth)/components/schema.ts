@@ -1,16 +1,17 @@
 import { z } from "zod";
+import { strongPasswordSchema } from "@/lib/validators/password";
 
 export const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(1, "Please enter your password"),
 });
 
 export const signUpSchema = z
   .object({
     fullName: z.string().min(2, "Full name must be at least 2 characters"),
     email: z.string().email("Invalid email address"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z.string().min(6, "Password must be at least 6 characters"),
+    password: strongPasswordSchema,
+    confirmPassword: z.string().min(1, "Please confirm your password"),
     phoneNumber: z
       .string()
       .min(1, "Please enter your phone number")
@@ -27,8 +28,8 @@ export const restaurantSignUpSchema = z
   .object({
     restaurantName: z.string().min(2, "Please enter your restaurant name"),
     email: z.string().email("Invalid email address"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z.string().min(6, "Password must be at least 6 characters"),
+    password: strongPasswordSchema,
+    confirmPassword: z.string().min(1, "Please confirm your password"),
     phoneNumber: z
       .string()
       .min(1, "Please enter your phone number")
