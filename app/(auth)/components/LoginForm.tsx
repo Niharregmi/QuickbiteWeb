@@ -13,6 +13,7 @@ import Cookies from "js-cookie";
 import { loginUser } from "@/lib/api/auth";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { Eye, EyeOff, UtensilsCrossed, LogIn, ArrowLeft } from "lucide-react";
+import GoogleAuthButton from "@/app/components/auth/GoogleAuthButton";
 
 export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
@@ -150,9 +151,11 @@ export default function LoginForm() {
         <div className="h-px flex-1" style={{ backgroundColor: "#E7DCCB" }} />
       </div>
 
+      <GoogleAuthButton intent="customer" />
+
       <Link
         href="/dashboard"
-        className="w-full h-14 inline-flex items-center justify-center gap-3 rounded-2xl border text-base font-bold bg-white"
+        className="w-full h-14 inline-flex items-center justify-center gap-3 rounded-2xl border text-base font-bold bg-white mt-4"
         style={{ borderColor: "#E7DCCB", color: "#3D3126" }}
       >
         <LogIn size={20} style={{ color: "#FFB800" }} />
