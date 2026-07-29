@@ -12,9 +12,6 @@ export interface MenuRecommendation {
   reason: string;
 }
 
-// POST /api/v1/ai/recommendations -> "You might also like" strip on checkout.
-// Failures are swallowed by the caller (empty list) so a broken AI backend
-// never blocks checkout, mirroring the Flutter client's behavior.
 export const getMenuRecommendations = async (restaurantId: string, cartItemIds: string[]) => {
   const token = Cookies.get("token");
   const res = await fetch(`${BASE_URL}/ai/recommendations`, {
