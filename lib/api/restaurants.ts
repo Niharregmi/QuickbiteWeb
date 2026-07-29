@@ -61,3 +61,25 @@ export const updateMyRestaurant = async (formData: FormData) => {
   if (!res.ok) throw new Error(data.message || "Failed to update restaurant");
   return data as { success: boolean; data: Restaurant };
 };
+
+export interface CompleteGoogleRestaurantProfilePayload {
+  phoneNumber: string;
+  restaurantName: string;
+  address?: string;
+  latitude: number;
+  longitude: number;
+}
+
+// POST /api/v1/restaurants/complete-google-profile -> follow-up step after a
+// brand-new "Continue with Google" restaurant sign-up, collecting phone
+// number + business details Google never provides.
+export const completeGoogleRestaurantProfile = async (payload: CompleteGoogleRestaurantProfilePayload) => {
+  const res = await fetch(`${BASE_URL}/restaurants/complete-google-profile`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to complete restaurant profile");
+  return data as { success: boolean; user: unknown; restaurant: Restaurant };
+};
