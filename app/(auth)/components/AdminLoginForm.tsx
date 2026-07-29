@@ -12,6 +12,7 @@ import Cookies from "js-cookie";
 import { loginUser } from "@/lib/api/auth";
 import { useAuth } from "@/lib/contexts/AuthContext";
 import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import GoogleAuthButton from "@/app/components/auth/GoogleAuthButton";
 
 export default function AdminLoginForm() {
   const [isLoading, setIsLoading] = useState(false);
@@ -99,6 +100,14 @@ export default function AdminLoginForm() {
           {isLoading ? "Signing In..." : "Sign In"}
         </Button>
       </form>
+
+      <div className="flex items-center gap-3 my-6">
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-xs font-bold text-muted-foreground">OR</span>
+        <div className="h-px flex-1 bg-border" />
+      </div>
+
+      <GoogleAuthButton intent="admin_request" />
     </div>
   );
 }
