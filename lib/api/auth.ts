@@ -70,6 +70,66 @@ export const registerAdminRequest = async (payload: RegisterPayload) => {
   return data;
 };
 
+export type GoogleAuthIntent = "customer" | "restaurant" | "admin_request";
+
+// GET /api/v1/auth/verify-email?token=... -> confirms a signup email address
+export const verifyEmail = async (token: string) => {
+  const res = await fetch(`${BASE_URL}/auth/verify-email?token=${encodeURIComponent(token)}`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Verification failed");
+  return data as { success: boolean; message: string };
+};
+
+// POST /api/v1/auth/google -> exchange a Google ID token for a QuickDine session.
+// "intent" tells the backend what role/status to assign if this is a brand-new account.
+export const googleAuth = async (idToken: string, intent: GoogleAuthIntent) => {
+  const res = await fetch(`${BASE_URL}/auth/google`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken, intent }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Google sign-in failed");
+  return data as { success: boolean; token: string; profileComplete: boolean; user: UserProfile };
+};
+
+// PATCH /api/v1/auth/complete-profile -> fills in fields Google sign-in doesn't provide
+export const completeProfile = async (payload: { phoneNumber?: string; address?: string }) => {
+  const token = Cookies.get("token");
+  const res = await fetch(`${BASE_URL}/auth/complete-profile`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to complete profile");
+  return data;
+};
+
+// POST /api/v1/auth/forgot-password -> emails a 6-digit reset code if the account exists
+export const requestPasswordReset = async (email: string) => {
+  const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to request password reset");
+  return data as { success: boolean; message: string };
+};
+
+// POST /api/v1/auth/reset-password -> verifies the code and sets the new password
+export const resetPassword = async (email: string, code: string, password: string) => {
+  const res = await fetch(`${BASE_URL}/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, code, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to reset password");
+  return data as { success: boolean; message: string };
+};
+
 export const loginUser = async (payload: LoginPayload) => {
   const res = await fetch(`${BASE_URL}/auth/login`, {
     method: "POST",
