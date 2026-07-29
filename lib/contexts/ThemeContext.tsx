@@ -8,10 +8,8 @@ export type AppThemeMode = "light" | "dark" | "auto";
 interface ThemeContextProps {
   mode: AppThemeMode;
   setMode: (mode: AppThemeMode) => void;
-  // Browsers have no standardized ambient-light-sensor API in general
-  // availability -- matches quickdine's own desktop/web behavior, where Auto
-  // is permanently unsupported and silently behaves as light mode.
-  sensorAvailable: false;
+  // We use CSS prefers-color-scheme to detect the system's preferred theme mode.
+  sensorAvailable: boolean;
 }
 
 const STORAGE_KEY = "app_theme_mode";
@@ -27,8 +25,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const effectiveDark = mode === "dark";
-    document.documentElement.classList.toggle("dark", effectiveDark);
+    const applyTheme = () => {
+      let effectiveDark = false;
+      if (mode === "dark") {
+        effectiveDark = true;
+      } else if (mode === "auto") {
+        effectiveDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      }
+      document.documentElement.classList.toggle("dark", effectiveDark);
+    };
+
+    applyTheme();
+
+    if (mode === "auto") {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      const handleChange = () => applyTheme();
+      mediaQuery.addEventListener("change", handleChange);
+      return () => mediaQuery.removeEventListener("change", handleChange);
+    }
   }, [mode]);
 
   const setMode = (next: AppThemeMode) => {
@@ -37,7 +51,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ mode, setMode, sensorAvailable: false }}>
+    <ThemeContext.Provider value={{ mode, setMode, sensorAvailable: true }}>
       {children}
     </ThemeContext.Provider>
   );
