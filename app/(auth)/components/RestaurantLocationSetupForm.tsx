@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { restaurantLocationSchema, type RestaurantLocationFormData, type RestaurantSignUpFormData } from "./schema";
+import Link from "next/link";
 import { registerRestaurant } from "@/lib/api/auth";
-import { UtensilsCrossed, ArrowLeft, Loader2, LocateFixed } from "lucide-react";
+import { UtensilsCrossed, ArrowLeft, Loader2, LocateFixed, MailCheck } from "lucide-react";
 
 export default function RestaurantLocationSetupForm({
   step1,
@@ -17,7 +17,6 @@ export default function RestaurantLocationSetupForm({
   step1: RestaurantSignUpFormData;
   onBack: () => void;
 }) {
-  const router = useRouter();
   const [isLocating, setIsLocating] = useState(false);
   const [locateError, setLocateError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,12 +45,21 @@ export default function RestaurantLocationSetupForm({
         setValue("longitude", pos.coords.longitude.toFixed(6));
         setIsLocating(false);
       },
-      () => {
-        if (!silent) setLocateError("Couldn't get your location. Enter coordinates manually below.");
+      (error) => {
+        if (!silent) {
+          let msg = "Couldn't get your precise location.";
+          if (error.code === error.PERMISSION_DENIED) {
+            msg = "Permission denied. Please allow location access.";
+          } else if (error.code === error.POSITION_UNAVAILABLE) {
+            msg = "Location unavailable.";
+          } else if (error.code === error.TIMEOUT) {
+            msg = "Location request timed out after 10 seconds.";
+          }
+          setLocateError(`${msg} Please enter your precise coordinates manually below.`);
+        }
         setIsLocating(false);
       },
-      // No timeout here would let a desktop without real GPS hardware hang
-      // on "Locating..." indefinitely waiting for a high-accuracy fix.
+      // 10-second timeout. If we can't get a highly accurate GPS read in 10s, fail cleanly.
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   };
@@ -76,12 +84,33 @@ export default function RestaurantLocationSetupForm({
         longitude: Number(data.longitude),
       });
       setSuccess(true);
-      setTimeout(() => router.replace("/login/restaurant"), 800);
     } catch (error: unknown) {
       setSubmitError(error instanceof Error ? error.message : "Registration failed");
       setIsSubmitting(false);
     }
   };
+
+  if (success) {
+    return (
+      <div className="w-full max-w-sm mx-auto text-center">
+        <div className="flex justify-center mb-4">
+          <div className="h-11 w-11 rounded-2xl flex items-center justify-center" style={{ backgroundColor: "#F8C400" }}>
+            <MailCheck size={24} className="text-black" />
+          </div>
+        </div>
+        <h1 className="text-2xl font-bold" style={{ color: "#2B2118" }}>Check your email</h1>
+        <p className="mt-2 text-base" style={{ color: "#5B5147" }}>
+          We sent a verification link to your inbox. Click it to activate your restaurant account, then sign in.
+        </p>
+        <Link
+          href="/login/restaurant"
+          className="inline-flex h-14 items-center justify-center rounded-2xl px-6 mt-6 text-base font-bold bg-primary text-primary-foreground"
+        >
+          Go to Sign In
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-sm mx-auto">
@@ -139,11 +168,6 @@ export default function RestaurantLocationSetupForm({
         </div>
 
         {submitError && <p className="text-center text-sm" style={{ color: "#B3261E" }}>{submitError}</p>}
-        {success && (
-          <p className="text-center text-sm p-3 bg-primary/10 rounded-xl" style={{ color: "#2B2118" }}>
-            Restaurant account created! Please sign in.
-          </p>
-        )}
 
         <Button type="submit" disabled={isSubmitting} className="w-full h-14 text-lg">
           {isSubmitting ? "Creating Account..." : "Confirm & Create Account"}
